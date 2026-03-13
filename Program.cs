@@ -50,6 +50,8 @@ while (true)
         })
         .AddChoices(Enum.GetValues<MenuOptions>()), cancellationTokenSource.Token);
 
+        logger.LogDebug("User selected: {SelectedOption}", selectedOption);
+
         if (selectedOption == MenuOptions.DeliveryCostEstimationWithOffers)
         {
             AnsiConsole.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
