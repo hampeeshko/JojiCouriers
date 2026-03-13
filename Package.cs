@@ -1,19 +1,26 @@
 using System.ComponentModel.DataAnnotations;
 
-class Package(string id, decimal weight, decimal distance) : IValidatableObject
+class Package : IValidatableObject
 {
     [Required]
-    public string Id { get; init; } = id;
+    public string Id { get; init; }
 
     [Required]
     [Range(0.01, double.MaxValue, ErrorMessage = "Weight must be greater than zero.")]
-    public decimal Weight { get; init; } = weight;
+    public decimal Weight { get; init; }
 
     [Required]
     [Range(0.01, double.MaxValue, ErrorMessage = "Distance must be greater than zero.")]
-    public decimal Distance { get; init; } = distance;
+    public decimal Distance { get; init; }
     private string? offerCode;
     public string? OfferCode => offerCode;
+
+    public Package(string id, decimal weight, decimal distance)
+    {
+        Id = id;
+        Weight = weight;
+        Distance = distance;
+    }
 
     public bool ApplyOfferCode(string code)
     {

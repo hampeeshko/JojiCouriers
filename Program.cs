@@ -1,15 +1,20 @@
-﻿// See https://aka.ms/new-console-template for more information
+﻿using JojiCouriers.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
 
-// Configure services
+// DI - register infrastructure services
 var services = new ServiceCollection();
 services.AddLogging(builder =>
 {
     builder.AddConsole();
     builder.SetMinimumLevel(LogLevel.Information);
 });
+
+// DI - register app services
+services.AddSingleton<IAnsiConsole>(AnsiConsole.Console);
+services.AddKeyedTransient<CommandBase, CostEstimationCommand>("CostEstimation");
+
 var serviceProvider = services.BuildServiceProvider();
 
 var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
@@ -54,7 +59,8 @@ while (true)
 
         if (selectedOption == MenuOptions.DeliveryCostEstimationWithOffers)
         {
-            AnsiConsole.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
+            var costEstimationCommand = serviceProvider.GetRequiredKeyedService<CommandBase>("CostEstimation");
+            await costEstimationCommand.RunAsync(cancellationTokenSource.Token);
         }
         else if (selectedOption == MenuOptions.DeliveryTimeEstimation)
         {
@@ -73,6 +79,7 @@ while (true)
     catch (Exception ex)
     {
         logger.LogError(ex, "An error occurred");
+        Environment.Exit(1);
     }
 }
 
