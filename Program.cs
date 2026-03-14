@@ -1,5 +1,7 @@
 ﻿using JojiCouriers.Commands;
 using JojiCouriers.CostEstimation;
+using JojiCouriers.Data;
+using JojiCouriers.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
@@ -18,8 +20,13 @@ services.AddKeyedTransient<CommandBase, CostEstimationCommand>("CostEstimation")
 services.AddKeyedTransient<CommandBase, MainMenuCommand>("MainMenu");
 
 services.AddSingleton<ICostEstimation, CostEstimation>();
+services.AddSingleton<IOfferRepository, InMemoryOfferRepository>();
 
 var serviceProvider = services.BuildServiceProvider();
+
+// Seed offer data
+var offerRepository = serviceProvider.GetRequiredService<IOfferRepository>();
+OfferSeeder.SeedOffers(offerRepository);
 
 var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Application started.");
@@ -34,7 +41,7 @@ Console.CancelKeyPress += (sender, e) =>
 };
 
 // Main menu loop
-AnsiConsole.MarkupLine("[green]Welcome to Joji Couriers![/] \n \n");
+AnsiConsole.MarkupLine("[green]Welcome to Joji Couriers![/]");
 
 while (true)
 {

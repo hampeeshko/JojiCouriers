@@ -34,7 +34,7 @@ class CostEstimationCommand : CommandBase
             .StartAsync("Calculating delivery cost...", async ctx =>
             {
                 await Task.Delay(1000);
-                var totalCost = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
+                var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
                 // use Spectre.Console table to display the results
                 var table = new Table();
                 table.AddColumn("Package ID");
@@ -43,17 +43,15 @@ class CostEstimationCommand : CommandBase
                 table.AddColumn("Original Price");
                 table.AddColumn("Offer Code");
                 table.AddColumn("Discount Applied");
-                table.AddColumn("Discounted Price");
-                foreach (var package in _delivery.Packages)
+                table.AddColumn("Final Price");
+
+                table.AddRow(new Markup("[bold]Base Cost[/]"), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup($"[bold]{_delivery.BaseCost.ToString("C")}[/]"));
+                foreach (var packageDetail in result.PackageCostDetails)
                 {
-                    var discount = "Yes";
-                    if (package.OfferCode == null)
-                    {
-                        discount = "No";
-                    }
-                    var packageCost = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, 1, new[] { package });
-                    table.AddRow(package.Id, package.Weight.ToString("F2"), package.Distance.ToString("F2"), packageCost.ToString("C"), package.OfferCode ?? "N/A", discount, packageCost.ToString("C"));
+                    table.AddRow(packageDetail.PackageId, packageDetail.Weight.ToString("F2"), packageDetail.Distance.ToString("F2"), packageDetail.OriginalCost.ToString("C"), packageDetail.OfferCode ?? "N/A", packageDetail.DiscountApplied.ToString("C"), packageDetail.FinalCost.ToString("C"));
                 }
+
+                table.AddRow(new Markup("[bold green]Total Cost[/]"), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup($"[bold green]{result.TotalCost.ToString("C")}[/]"));
                 _console.Write(table);
             });
 
@@ -62,33 +60,45 @@ class CostEstimationCommand : CommandBase
 
     protected override bool Parse()
     {
+        string invalidInputMessage = "[red]Invalid input. Please look at the example above and try again.[/]";
         var input = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(input))
         {
-            _console.MarkupLine("[red]Invalid input. Please try again.[/]");
+            _console.MarkupLine(invalidInputMessage);
             return false;
         }
 
         var inputParts = input.Split(' ');
         if (inputParts.Length != 2)
         {
-            _console.MarkupLine("[red]Invalid input format. Please try again.[/]");
+            _console.MarkupLine(invalidInputMessage);
             return false;
         }
 
-        if (!decimal.TryParse(inputParts[0], out decimal baseDeliveryCost) || !int.TryParse(inputParts[1], out int numberOfPackages))
+        if (!decimal.TryParse(inputParts[0], out decimal baseDeliveryCost) 
+            || !int.TryParse(inputParts[1], out int numberOfPackages))
         {
-            _console.MarkupLine("[red]Invalid input values. Please try again.[/]");
+            _console.MarkupLine(invalidInputMessage);
+            return false;
+        } 
+        else if (baseDeliveryCost <= 0)
+        {
+            _console.MarkupLine("[red]Base delivery cost must be greater than zero.[/]");
+            return false;
+        }
+        else if (numberOfPackages <= 0)
+        {
+            _console.MarkupLine("[red]Number of packages must be greater than zero.[/]");
             return false;
         }
 
         _delivery = new Delivery(baseDeliveryCost, numberOfPackages);
         for (int i = 0; i < numberOfPackages; i++)
         {
-            var package = ParseIndividualPackage();
+            var package = ParseIndividualPackage(i);
             if (package == null)
             {
-                _console.MarkupLine($"[red]Invalid package values at package {i + 1}. Please try again.[/]");
+                _console.MarkupLine($"[red]Invalid input for package {i + 1}. Please look at the example above and try again.[/]");
                 return false;
             }
 
@@ -98,26 +108,23 @@ class CostEstimationCommand : CommandBase
         return true;
     }
 
-    private Package? ParseIndividualPackage()
+    private Package? ParseIndividualPackage(int index)
     {
         var packageInput = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(packageInput))
         {
-            _console.MarkupLine("[red]Invalid input. Please try again.[/]");
             return null;
         }
 
         var packageInputParts = packageInput.Split(' ');
         if (packageInputParts.Length != 3 && packageInputParts.Length != 4)
         {
-            _console.MarkupLine("[red]Invalid input format. Please try again.[/]");
             return null;
         }
 
         var pkgId = packageInputParts[0];
         if (!decimal.TryParse(packageInputParts[1], out decimal pkgWeight) || !decimal.TryParse(packageInputParts[2], out decimal pkgDistance))
         {
-            _console.MarkupLine("[red]Invalid input values. Please try again.[/]");
             return null;
         }
 
@@ -134,7 +141,7 @@ class CostEstimationCommand : CommandBase
     protected override Task Prompt(CancellationToken cancellationToken = default)
     {
         _console.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
-        _console.MarkupLine("[bold]Enter the delivery details as below:[/] \n");
+        _console.MarkupLine("[bold yellow]Enter the delivery details as below:[/] \n");
         _console.MarkupLine("[blue]base_delivery_cost no_of_packages[/]");
         _console.MarkupLine("[blue]pkg_id1 pkg_weight1_in_kg distance1_in_km offer_code1[/] \n");
 

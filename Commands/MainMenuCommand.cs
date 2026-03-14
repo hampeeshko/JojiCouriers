@@ -51,8 +51,8 @@ class MainMenuCommand : CommandBase
     protected override async Task Prompt(CancellationToken cancellationToken)
     {
         var selectedOption = await _console.PromptAsync(new SelectionPrompt<MenuOptions>()
-        .Title("Please select a Menu Option:")
-        .MoreChoicesText("[grey](Move up and down to select)[/]")
+        .Title("\n \n[yellow]Please select a Menu Option:[/]")
+        .MoreChoicesText("[bold grey](Move up and down to select)[/]")
         .UseConverter(option => option switch
         {
             MenuOptions.DeliveryCostEstimationWithOffers => "Delivery Cost Estimation with Offers",
