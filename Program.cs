@@ -1,4 +1,5 @@
 ﻿using JojiCouriers.Commands;
+using JojiCouriers.CostEstimation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
@@ -12,8 +13,11 @@ services.AddLogging(builder =>
 });
 
 // DI - register app services
-services.AddSingleton<IAnsiConsole>(AnsiConsole.Console);
+services.AddSingleton(AnsiConsole.Console);
 services.AddKeyedTransient<CommandBase, CostEstimationCommand>("CostEstimation");
+services.AddKeyedTransient<CommandBase, MainMenuCommand>("MainMenu");
+
+services.AddSingleton<ICostEstimation, CostEstimation>();
 
 var serviceProvider = services.BuildServiceProvider();
 
@@ -43,33 +47,11 @@ while (true)
 
     try
     {
-        var selectedOption = await AnsiConsole.PromptAsync(new SelectionPrompt<MenuOptions>()
-        .Title("Please select a Menu Option:")
-        .MoreChoicesText("[grey](Move up and down to select)[/]")
-        .UseConverter(option => option switch
+        var mainMenuCommand = serviceProvider.GetRequiredKeyedService<CommandBase>("MainMenu");
+        var result = await mainMenuCommand.RunAsync(AnsiConsole.Console, logger, cancellationTokenSource.Token);
+        if (result.isExitRequested)
         {
-            MenuOptions.DeliveryCostEstimationWithOffers => "Delivery Cost Estimation with Offers",
-            MenuOptions.DeliveryTimeEstimation => "Delivery Time Estimation",
-            MenuOptions.Exit => "Exit",
-            _ => option.ToString()
-        })
-        .AddChoices(Enum.GetValues<MenuOptions>()), cancellationTokenSource.Token);
-
-        logger.LogDebug("User selected: {SelectedOption}", selectedOption);
-
-        if (selectedOption == MenuOptions.DeliveryCostEstimationWithOffers)
-        {
-            var costEstimationCommand = serviceProvider.GetRequiredKeyedService<CommandBase>("CostEstimation");
-            await costEstimationCommand.RunAsync(cancellationTokenSource.Token);
-        }
-        else if (selectedOption == MenuOptions.DeliveryTimeEstimation)
-        {
-            AnsiConsole.MarkupLine("[green]You selected Delivery Time Estimation![/]");
-        }
-        else if (selectedOption == MenuOptions.Exit)
-        {
-            AnsiConsole.MarkupLine("[green]Exiting the application. Goodbye![/]");
-            Environment.Exit(0);
+            Environment.Exit(result.exitCode);
         }
     }
     catch (OperationCanceledException ex)

@@ -1,4 +1,6 @@
 
+using System.Threading.Tasks;
+using JojiCouriers.CostEstimation;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
 using ValidationResult = Spectre.Console.ValidationResult;
@@ -9,18 +11,53 @@ class CostEstimationCommand : CommandBase
 {
     private readonly IAnsiConsole _console;
     private readonly ILogger<CostEstimationCommand> _logger;
+    private readonly ICostEstimation _costEstimationService;
 
     private Delivery? _delivery;
 
-    public CostEstimationCommand(IAnsiConsole console, ILogger<CostEstimationCommand> logger)
+    public CostEstimationCommand(IAnsiConsole console, ILogger<CostEstimationCommand> logger, ICostEstimation costEstimationService)
     {
         _console = console;
         _logger = logger;
+        _costEstimationService = costEstimationService;
     }
 
-    protected override Task ExecuteAsync(CancellationToken cancellationToken)
+    protected override async Task<bool> ExecuteAsync(CancellationToken cancellationToken)
     {
-       return Task.CompletedTask;
+        if (_delivery == null)
+        {
+            _console.MarkupLine("[red]Delivery details were not parsed correctly. Please try again.[/]");
+            return false;
+        }
+
+        await _console.Status()
+            .StartAsync("Calculating delivery cost...", async ctx =>
+            {
+                await Task.Delay(1000);
+                var totalCost = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
+                // use Spectre.Console table to display the results
+                var table = new Table();
+                table.AddColumn("Package ID");
+                table.AddColumn("Weight (kg)");
+                table.AddColumn("Distance (km)");
+                table.AddColumn("Original Price");
+                table.AddColumn("Offer Code");
+                table.AddColumn("Discount Applied");
+                table.AddColumn("Discounted Price");
+                foreach (var package in _delivery.Packages)
+                {
+                    var discount = "Yes";
+                    if (package.OfferCode == null)
+                    {
+                        discount = "No";
+                    }
+                    var packageCost = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, 1, new[] { package });
+                    table.AddRow(package.Id, package.Weight.ToString("F2"), package.Distance.ToString("F2"), packageCost.ToString("C"), package.OfferCode ?? "N/A", discount, packageCost.ToString("C"));
+                }
+                _console.Write(table);
+            });
+
+        return true;
     }
 
     protected override bool Parse()
@@ -94,7 +131,7 @@ class CostEstimationCommand : CommandBase
     }
 
 
-    protected override void Prompt()
+    protected override Task Prompt(CancellationToken cancellationToken = default)
     {
         _console.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
         _console.MarkupLine("[bold]Enter the delivery details as below:[/] \n");
@@ -106,24 +143,30 @@ class CostEstimationCommand : CommandBase
         _console.MarkupLine("[grey]PKG1 5 5 OFR001[/]");
         _console.MarkupLine("[grey]PKG2 15 5 OFR002[/]");
         _console.MarkupLine("[grey]PKG3 10 100 OFR003[/]");
+        return Task.CompletedTask;
     }
 
-    protected override ValidationResult Validate()
+    protected override async Task<ValidationResult> Validate(CancellationToken cancellationToken)
     {
-        if (_delivery == null)
-        {
-            _console.MarkupLine("[red]Delivery details were not parsed correctly. Please try again.[/]");
-            return ValidationResult.Error("Delivery details were not parsed correctly.");
-        }
+        return await _console.Status()
+            .StartAsync("Validating delivery details...", async ctx =>
+            {
+                await Task.Delay(1000, cancellationToken); // Simulate some validation delay
+                if (_delivery == null)
+                {
+                    _console.MarkupLine("[red]Delivery details were not parsed correctly. Please try again.[/]");
+                    return ValidationResult.Error("Delivery details were not parsed correctly.");
+                }
 
-        var results = _delivery.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(_delivery)).ToList();
-        if (!results.Any(r => r != System.ComponentModel.DataAnnotations.ValidationResult.Success))
-        {
-            return ValidationResult.Success();
-        }
+                var results = _delivery.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(_delivery)).ToList();
+                if (!results.Any(r => r != System.ComponentModel.DataAnnotations.ValidationResult.Success))
+                {
+                    return ValidationResult.Success();
+                }
 
-        // Combine all error messages
-        var errorMessage = string.Join(Environment.NewLine, results.Select(r => r.ErrorMessage));
-        return ValidationResult.Error(errorMessage);
+                // Combine all error messages
+                var errorMessage = string.Join(Environment.NewLine, results.Select(r => r.ErrorMessage));
+                return ValidationResult.Error(errorMessage);
+            });
     }
 }

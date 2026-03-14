@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Spectre.Console;
 
 namespace JojiCouriers.Commands;
@@ -5,32 +6,47 @@ namespace JojiCouriers.Commands;
 public abstract class CommandBase
 {
     // Template Method - defines the algorithm structure
-    public async Task<bool> RunAsync(CancellationToken cancellationToken)
+    public async Task<(int exitCode, bool isExitRequested)> RunAsync(IAnsiConsole ansiConsole, ILogger logger, CancellationToken cancellationToken)
     {
-        // Step 1: Prompt
-        Prompt();
-
-        // Step 2: Parse
-        if (!Parse())
+        try
         {
-            return false;
-        }
+            // Step 1: Prompt
+            await Prompt(cancellationToken);
 
-        // Step 3: Validate
-        var validationResult = Validate();
-        if (!validationResult.Successful)
+            // Step 2: Parse
+            if (!Parse())
+            {
+                return (1, false);
+            }
+
+            // Step 3: Validate
+            var validationResult = await Validate(cancellationToken);
+
+            if (!validationResult.Successful)
+            {
+                return (1, false);
+            }
+
+            // Step 4: Execute
+            var executeResult = await ExecuteAsync(cancellationToken);
+            if (IsExitRequested())
+            {
+                return (0, true);
+            }
+            
+            return (executeResult ? 0 : 1, false);
+        }
+        catch (Exception ex)
         {
-            return false;
+            logger.LogError(ex, "An error occurred while running the command.");
+            return (1, false);
         }
-
-        // Step 4: Execute
-        await ExecuteAsync(cancellationToken);
-        return true;
     }
 
     // Abstract methods to be implemented by subclasses
-    protected abstract void Prompt();
+    protected abstract Task Prompt(CancellationToken cancellationToken);
     protected abstract bool Parse();
-    protected abstract ValidationResult Validate();
-    protected abstract Task ExecuteAsync(CancellationToken cancellationToken);
+    protected abstract Task<ValidationResult> Validate(CancellationToken cancellationToken);
+    protected abstract Task<bool> ExecuteAsync(CancellationToken cancellationToken);
+    protected virtual bool IsExitRequested() => false;
 }

@@ -4,7 +4,9 @@ class Delivery : IValidatableObject
 {
     public decimal BaseCost { get; init; }
     public int NumberOfPackages { get; init; }
-    private readonly IList<Package> packages = [];
+    private readonly List<Package> packages = new();
+
+    public IReadOnlyList<Package> Packages => packages;
 
     public Delivery(decimal baseCost, int numberOfPackages)
     {

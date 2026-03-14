@@ -2,14 +2,14 @@ namespace JojiCouriers.CostEstimation;
 
 class CostEstimation : ICostEstimation
 {
-    public decimal CalculateDeliveryCost(decimal baseCost, int packageCount, Package[] packages)
+    public decimal CalculateDeliveryCost(decimal baseCost, int packageCount, IEnumerable<Package> packages)
     {
         if (packageCount <= 0)
         {
             throw new ArgumentException("Package count must be greater than zero.");
         }
 
-        if (packageCount != packages.Length)
+        if (packageCount != packages.Count())
         {
             throw new ArgumentException("Package count does not match the number of packages provided.");
         }
