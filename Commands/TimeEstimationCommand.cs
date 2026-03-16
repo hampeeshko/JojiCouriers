@@ -36,7 +36,7 @@ class TimeEstimationCommand : CommandBase
                 var costResult = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
                 var timeResult = _timeEstimationService.EstimateDeliveryTime(_delivery);
                 // use Spectre.Console table to display the results
-                Table table = new Table();
+                Table table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Time Estimation Results[/]");
                 table.AddColumn("Package ID");
                 table.AddColumn("Discount Applied");
                 table.AddColumn("Final Price");

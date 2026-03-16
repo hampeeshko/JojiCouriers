@@ -35,7 +35,6 @@ class TimeEstimation : ITimeEstimation
             var pickWithoutFirst = PickPackagesForDelivery(remainingPackages, 0, false, delivery.MaxCarriableWeightPerVehicle, 0, new List<int>());
 
             var bestPick = PickBestShipment(remainingPackages, delivery.MaxCarriableWeightPerVehicle, pickWithFirst, pickWithoutFirst);
-            Console.WriteLine($"Selected packages for delivery: {string.Join(", ", bestPick.Select(i => remainingPackages[i].PackageId))}");
 
             var selectedPackages = bestPick.Select(i => remainingPackages[i]).ToList();
             var vehicle = vehicles.OrderBy(v => v.AvailableAfter).First();
@@ -170,19 +169,21 @@ class Vehicle
 
     public void StartForDelivery(IEnumerable<PackageDeliveryInfo> packages)
     {
-        float maxDeliveryTime = 0;
+        float maxDistance = 0;
         foreach (var package in packages)
         {
             var deliveryTime = AvailableAfter + (package.Distance / MaxSpeed);
             // Truncate to 2 decimal places
             deliveryTime = (float)(Math.Floor(deliveryTime * 100) / 100);
             package.DeliveryTime = deliveryTime;
-            if (deliveryTime > maxDeliveryTime)
+            if (package.Distance > maxDistance)
             {
-                maxDeliveryTime = deliveryTime;
+                maxDistance = package.Distance;
             }
         }
 
-        AvailableAfter = 2 * maxDeliveryTime;
+        // Vehicle returns from the farthest package
+        // Available after: current time + round trip to farthest package
+        AvailableAfter = AvailableAfter + 2 * (maxDistance / MaxSpeed);
     }
 }

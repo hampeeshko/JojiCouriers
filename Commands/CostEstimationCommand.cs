@@ -36,7 +36,7 @@ class CostEstimationCommand : CommandBase
                 await Task.Delay(1000);
                 var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
                 // use Spectre.Console table to display the results
-                var table = new Table();
+                var table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Cost Estimation Results[/]");
                 table.AddColumn("Package ID");
                 table.AddColumn("Weight (kg)");
                 table.AddColumn("Distance (km)");
@@ -50,7 +50,6 @@ class CostEstimationCommand : CommandBase
                     table.AddRow(packageDetail.PackageId, packageDetail.Weight.ToString("F2"), packageDetail.Distance.ToString("F2"), packageDetail.OriginalCost.ToString("C"), packageDetail.OfferCode ?? "N/A", packageDetail.DiscountApplied.ToString("C"), packageDetail.FinalCost.ToString("C"));
                 }
 
-                table.AddRow(new Markup("[bold green]Total Cost[/]"), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup($"[bold green]{result.TotalCost.ToString("C")}[/]"));
                 _console.Write(table);
             });
 
