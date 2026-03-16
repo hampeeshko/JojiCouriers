@@ -45,7 +45,6 @@ class CostEstimationCommand : CommandBase
                 table.AddColumn("Discount Applied");
                 table.AddColumn("Final Price");
 
-                table.AddRow(new Markup("[bold]Base Cost[/]"), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup(""), new Markup($"[bold]{_delivery.BaseCost.ToString("C")}[/]"));
                 foreach (var packageDetail in result.PackageCostDetails)
                 {
                     table.AddRow(packageDetail.PackageId, packageDetail.Weight.ToString("F2"), packageDetail.Distance.ToString("F2"), packageDetail.OriginalCost.ToString("C"), packageDetail.OfferCode ?? "N/A", packageDetail.DiscountApplied.ToString("C"), packageDetail.FinalCost.ToString("C"));
@@ -75,7 +74,7 @@ class CostEstimationCommand : CommandBase
             return false;
         }
 
-        if (!decimal.TryParse(inputParts[0], out decimal baseDeliveryCost) 
+        if (!float.TryParse(inputParts[0], out float baseDeliveryCost) 
             || !int.TryParse(inputParts[1], out int numberOfPackages))
         {
             _console.MarkupLine(invalidInputMessage);
@@ -123,7 +122,7 @@ class CostEstimationCommand : CommandBase
         }
 
         var pkgId = packageInputParts[0];
-        if (!decimal.TryParse(packageInputParts[1], out decimal pkgWeight) || !decimal.TryParse(packageInputParts[2], out decimal pkgDistance))
+        if (!float.TryParse(packageInputParts[1], out float pkgWeight) || !float.TryParse(packageInputParts[2], out float pkgDistance))
         {
             return null;
         }
@@ -141,9 +140,9 @@ class CostEstimationCommand : CommandBase
     protected override Task Prompt(CancellationToken cancellationToken = default)
     {
         _console.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
-        _console.MarkupLine("[bold yellow]Enter the delivery details as below:[/] \n");
-        _console.MarkupLine("[blue]base_delivery_cost no_of_packages[/]");
-        _console.MarkupLine("[blue]pkg_id1 pkg_weight1_in_kg distance1_in_km offer_code1[/] \n");
+        _console.MarkupLine("[bold yellow]Enter the delivery details as below:[/]\n");
+        _console.MarkupLine("[blue]<base_delivery_cost> <no_of_packages>[/]");
+        _console.MarkupLine("[blue]<pkg_id1> <pkg_weight1_in_kg> <distance1_in_km> [[offer_code1]][/]\n");
 
         _console.MarkupLine("[grey]Example:[/]");
         _console.MarkupLine("[grey]100 3[/]");

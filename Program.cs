@@ -2,6 +2,7 @@
 using JojiCouriers.CostEstimation;
 using JojiCouriers.Data;
 using JojiCouriers.Repositories;
+using JojiCouriers.TimeEstimation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
@@ -17,9 +18,11 @@ services.AddLogging(builder =>
 // DI - register app services
 services.AddSingleton(AnsiConsole.Console);
 services.AddKeyedTransient<CommandBase, CostEstimationCommand>("CostEstimation");
+services.AddKeyedTransient<CommandBase, TimeEstimationCommand>("TimeEstimation");
 services.AddKeyedTransient<CommandBase, MainMenuCommand>("MainMenu");
 
 services.AddSingleton<ICostEstimation, CostEstimation>();
+services.AddSingleton<ITimeEstimation, TimeEstimation>();
 services.AddSingleton<IOfferRepository, InMemoryOfferRepository>();
 
 var serviceProvider = services.BuildServiceProvider();

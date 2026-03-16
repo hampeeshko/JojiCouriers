@@ -7,15 +7,15 @@ class Package : IValidatableObject
 
     [Required]
     [Range(0.01, double.MaxValue, ErrorMessage = "Weight must be greater than zero.")]
-    public decimal Weight { get; init; }
+    public float Weight { get; init; }
 
     [Required]
     [Range(0.01, double.MaxValue, ErrorMessage = "Distance must be greater than zero.")]
-    public decimal Distance { get; init; }
+    public float Distance { get; init; }
     private string? offerCode;
     public string? OfferCode => offerCode;
 
-    public Package(string id, decimal weight, decimal distance)
+    public Package(string id, float weight, float distance)
     {
         Id = id;
         Weight = weight;

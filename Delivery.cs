@@ -2,13 +2,16 @@ using System.ComponentModel.DataAnnotations;
 
 class Delivery : IValidatableObject
 {
-    public decimal BaseCost { get; init; }
+    public float BaseCost { get; init; }
     public int NumberOfPackages { get; init; }
+    public int NumberOfVehicles { get; set; }
+    public int MaxSpeedOfVehicle { get; set; }
+    public float MaxCarriableWeightPerVehicle { get; set; }
     private readonly List<Package> packages = new();
 
     public IReadOnlyList<Package> Packages => packages;
 
-    public Delivery(decimal baseCost, int numberOfPackages)
+    public Delivery(float baseCost, int numberOfPackages)
     {
         BaseCost = baseCost;
         NumberOfPackages = numberOfPackages;
@@ -57,5 +60,12 @@ class Delivery : IValidatableObject
         }
 
         yield return ValidationResult.Success!;
+    }
+
+    public void PrepareForDelivery(int numberOfVehicles, int maxSpeed, float maxCarriableWeight)
+    {
+        NumberOfVehicles = numberOfVehicles;
+        MaxSpeedOfVehicle = maxSpeed;
+        MaxCarriableWeightPerVehicle = maxCarriableWeight;
     }
 }

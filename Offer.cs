@@ -13,29 +13,29 @@ class Offer
 
     [Required]
     [Range(0, double.MaxValue, ErrorMessage = "Value must be non-negative.")]
-    public decimal Value { get; init; }
+    public float Value { get; init; }
 
     [Required]
     [Range(0, double.MaxValue, ErrorMessage = "MinWeight must be non-negative.")]
-    public decimal MinWeight { get; init; }
+    public float MinWeight { get; init; }
 
     [Required]
     [Range(0, double.MaxValue, ErrorMessage = "MaxWeight must be non-negative.")]
-    public decimal MaxWeight { get; init; }
+    public float MaxWeight { get; init; }
 
     [Required]
     [Range(0, double.MaxValue, ErrorMessage = "MinDistance must be non-negative.")]
-    public decimal MinDistance { get; init; }
+    public float MinDistance { get; init; }
 
     [Required]
     [Range(0, double.MaxValue, ErrorMessage = "MaxDistance must be non-negative.")]
-    public decimal MaxDistance { get; init; }
+    public float MaxDistance { get; init; }
 
     [Required]
     public bool IsValid { get; init; }
 
-    public Offer(string id, string offerCode, OfferType type, decimal value, 
-                 decimal minWeight, decimal maxWeight, decimal minDistance, decimal maxDistance, bool isValid = true)
+    public Offer(string id, string offerCode, OfferType type, float value, 
+                 float minWeight, float maxWeight, float minDistance, float maxDistance, bool isValid = true)
     {
         Id = id;
         OfferCode = offerCode;
@@ -48,7 +48,7 @@ class Offer
         IsValid = isValid;
     }
 
-    public bool IsApplicable(decimal weight, decimal distance)
+    public bool IsApplicable(float weight, float distance)
     {
         return IsValid &&
                weight >= MinWeight && weight <= MaxWeight &&

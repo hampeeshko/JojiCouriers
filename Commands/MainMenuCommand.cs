@@ -11,14 +11,14 @@ class MainMenuCommand : CommandBase
 
     private MenuOptions _selectedOption;
     private readonly CommandBase _costEstimationCommand;
+    private readonly CommandBase _timeEstimationCommand;
 
-    private bool _isExitRequested = false;
-
-    public MainMenuCommand(IAnsiConsole console, ILogger<MainMenuCommand> logger, [FromKeyedServices("CostEstimation")] CommandBase costEstimationCommand)
+    public MainMenuCommand(IAnsiConsole console, ILogger<MainMenuCommand> logger, [FromKeyedServices("CostEstimation")] CommandBase costEstimationCommand, [FromKeyedServices("TimeEstimation")] CommandBase timeEstimationCommand)
     {
         _console = console;
         _logger = logger;
         _costEstimationCommand = costEstimationCommand;
+        _timeEstimationCommand = timeEstimationCommand;
     }
 
     protected override async Task<bool> ExecuteAsync(CancellationToken cancellationToken)
@@ -27,7 +27,6 @@ class MainMenuCommand : CommandBase
         {
             _console.MarkupLine("[green]Exiting the application. Goodbye![/]");
             await Task.Delay(2000, cancellationToken); // Give some time for the log to be flushed
-            _isExitRequested = true;
             return true;
         }
         else if (_selectedOption == MenuOptions.DeliveryCostEstimationWithOffers)
@@ -36,8 +35,7 @@ class MainMenuCommand : CommandBase
         }
         else if (_selectedOption == MenuOptions.DeliveryTimeEstimation)
         {
-            _console.MarkupLine("[green]You selected Delivery Time Estimation![/]");
-            _console.MarkupLine("[yellow]Delivery Time Estimation is not implemented yet. Please select another option.[/]");
+            await _timeEstimationCommand.RunAsync(_console, _logger, cancellationToken);
         }
 
         return true;
@@ -78,6 +76,6 @@ class MainMenuCommand : CommandBase
 
     protected override bool IsExitRequested()
     {
-        return _isExitRequested;
+        return _selectedOption == MenuOptions.Exit;
     }
 }

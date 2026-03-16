@@ -11,7 +11,7 @@ class CostEstimation : ICostEstimation
         _offerRepository = offerRepository;     
     }
 
-    public DeliveryCostResult CalculateDeliveryCost(decimal baseCost, int packageCount, IEnumerable<Package> packages)
+    public DeliveryCostResult CalculateDeliveryCost(float baseCost, int packageCount, IEnumerable<Package> packages)
     {
         if (packageCount <= 0)
         {
@@ -27,14 +27,14 @@ class CostEstimation : ICostEstimation
         // Apply cost estimation logic based on package details
         foreach (var package in packages)
         {
-            decimal originalCost = (package.Weight * 10) + (package.Distance * 5); // Example cost calculation
-            decimal discountAmount = 0;
+            float originalCost = baseCost + (package.Weight * 10) + (package.Distance * 5); // Example cost calculation
+            float discountAmount = 0;
 
             // Apply any discounts or offers here if needed
             if (package.OfferCode != null)
             {
                 var offer = _offerRepository.GetByOfferCode(package.OfferCode);
-                if (offer != null && offer.IsValid)
+                if (offer != null && offer.IsApplicable(package.Weight, package.Distance))
                 {
                     if (offer.Type == OfferType.Percent)
                     {
@@ -47,7 +47,7 @@ class CostEstimation : ICostEstimation
                 }
             }
 
-            decimal finalCost = originalCost - discountAmount;
+            float finalCost = originalCost - discountAmount;
             packageCostDetails.Add(new PackageCostDetail(package.Id, package.Weight, package.Distance, originalCost, package.OfferCode, discountAmount, finalCost));
         }
 
@@ -57,10 +57,10 @@ class CostEstimation : ICostEstimation
 
 class DeliveryCostResult
 {
-    public decimal TotalCost { get; private set; }
+    public float TotalCost { get; private set; }
     public IReadOnlyList<PackageCostDetail> PackageCostDetails { get; init; }
 
-    public DeliveryCostResult(decimal baseCost, IReadOnlyList<PackageCostDetail> packageCostDetails)
+    public DeliveryCostResult(float baseCost, IReadOnlyList<PackageCostDetail> packageCostDetails)
     {
         PackageCostDetails = packageCostDetails;
         TotalCost = baseCost + (packageCostDetails?.Sum(p => p.FinalCost) ?? 0);
@@ -70,14 +70,14 @@ class DeliveryCostResult
 class PackageCostDetail
 {
     public string PackageId { get; init; }
-    public decimal Weight { get; init; }
-    public decimal Distance { get; init; }
-    public decimal OriginalCost { get; init; }
+    public float Weight { get; init; }
+    public float Distance { get; init; }
+    public float OriginalCost { get; init; }
     public string? OfferCode { get; init; }
-    public decimal DiscountApplied { get; init; }
-    public decimal FinalCost { get; init; }
+    public float DiscountApplied { get; init; }
+    public float FinalCost { get; init; }
 
-    public PackageCostDetail(string packageId, decimal weight, decimal distance, decimal originalCost, string? offerCode, decimal discountApplied, decimal finalCost)
+    public PackageCostDetail(string packageId, float weight, float distance, float originalCost, string? offerCode, float discountApplied, float finalCost)
     {
         PackageId = packageId;
         Weight = weight;
