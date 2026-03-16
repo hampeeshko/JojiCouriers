@@ -184,6 +184,9 @@ class Vehicle
 
         // Vehicle returns from the farthest package
         // Available after: current time + round trip to farthest package
-        AvailableAfter = AvailableAfter + 2 * (maxDistance / MaxSpeed);
+        // Truncate the time to farthest package before multiplying by 2
+        float timeToFarthest = maxDistance / MaxSpeed;
+        timeToFarthest = (float)(Math.Floor(timeToFarthest * 100) / 100);
+        AvailableAfter += 2 * timeToFarthest;
     }
 }
