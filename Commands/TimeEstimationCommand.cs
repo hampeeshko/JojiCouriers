@@ -166,6 +166,12 @@ class TimeEstimationCommand : CommandBase
             return null;
         }
 
+        // Validate positive values
+        if (pkgWeight <= 0 || pkgDistance <= 0)
+        {
+            return null;
+        }
+
         var offerCode = packageInputParts.Length == 4 ? packageInputParts[3] : string.Empty;
         var package = new Package(pkgId, pkgWeight, pkgDistance);
         if (!string.IsNullOrEmpty(offerCode))

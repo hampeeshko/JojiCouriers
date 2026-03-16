@@ -58,8 +58,7 @@ class Delivery : IValidatableObject
                 }
             }
         }
-
-        yield return ValidationResult.Success!;
+        // Only yield errors, never success
     }
 
     public void PrepareForDelivery(int numberOfVehicles, int maxSpeed, float maxCarriableWeight)

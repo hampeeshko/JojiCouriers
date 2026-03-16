@@ -24,30 +24,14 @@ class Package : IValidatableObject
 
     public bool ApplyOfferCode(string code)
     {
-        if (IsValidOfferCode(code))
-        {
-            offerCode = code;
-            return true;
-        }
-
-        return false;
-    }
-
-    private bool IsValidOfferCode(string code)
-    {
-        // Implement offer code validation logic here
+        offerCode = code;
         return true;
     }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (!IsValidOfferCode(offerCode ?? string.Empty))
-        {
-            yield return new ValidationResult("Invalid offer code.", new[] { nameof(OfferCode) });
-        }
-        else
-        {
-            yield return ValidationResult.Success!;
-        }
+        // No validation needed for offer codes
+        // Only yield errors, never success
+        yield break;
     }
 }
