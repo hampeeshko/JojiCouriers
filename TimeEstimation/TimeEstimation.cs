@@ -31,10 +31,8 @@ class TimeEstimation : ITimeEstimation
 
         while (remainingPackages.Count > 0)
         {
-            var pickWithFirst = PickPackagesForDelivery(remainingPackages, 0, true, delivery.MaxCarriableWeightPerVehicle, 0, new List<int>());
-            var pickWithoutFirst = PickPackagesForDelivery(remainingPackages, 0, false, delivery.MaxCarriableWeightPerVehicle, 0, new List<int>());
-
-            var bestPick = PickBestShipment(remainingPackages, delivery.MaxCarriableWeightPerVehicle, pickWithFirst, pickWithoutFirst);
+            var bestPick = PickPackagesForDelivery(remainingPackages, delivery.MaxCarriableWeightPerVehicle);
+            Console.WriteLine($"Best pick: {string.Join(", ", bestPick.Select(i => remainingPackages[i].PackageId))}");
 
             var selectedPackages = bestPick.Select(i => remainingPackages[i]).ToList();
             var vehicle = vehicles.OrderBy(v => v.AvailableAfter).First();
@@ -50,37 +48,47 @@ class TimeEstimation : ITimeEstimation
         return result;
     }
     
-    static List<int> PickPackagesForDelivery(List<PackageDeliveryInfo> packages, int index, bool includeCurrent, float maxWeight, float prevWeight, List<int> bestPick)
+    static List<int> PickPackagesForDelivery(List<PackageDeliveryInfo> packages, float maxWeight)
+    {
+        // Use memoization to cache results and avoid redundant calculations
+        var memo = new Dictionary<(int, float), List<int>>();
+        return PickPackagesRecursive(packages, 0, maxWeight, 0, memo);
+    }
+    
+    static List<int> PickPackagesRecursive(List<PackageDeliveryInfo> packages, int index, float maxWeight, float currentWeight, Dictionary<(int, float), List<int>> memo)
     {   
-        // currently this is a brute-force approach that checks all combinations of packages to find the best pick for delivery.
-        // TODO - see if we can memoize the results to avoid redundant calculations and improve performance.
-
         if (index >= packages.Count)
         {
-            return bestPick;
+            return new List<int>();
+        }
+
+        // Check memoization cache
+        var memoKey = (index, currentWeight);
+        if (memo.ContainsKey(memoKey))
+        {
+            return new List<int>(memo[memoKey]);
         }
 
         var currentPackage = packages[index];
-        float newWeight;
-        List<int> newBestPick;
-        if (includeCurrent && prevWeight + currentPackage.Weight <= maxWeight)
+        
+        // Option 1: Include current package (if it fits within weight limit)
+        List<int> pickWithCurrent = new List<int>();
+        if (currentWeight + currentPackage.Weight <= maxWeight)
         {
-            newWeight = prevWeight + currentPackage.Weight;
-            newBestPick = new List<int>(bestPick) { index };
-        }
-        else
-        {
-            newWeight = prevWeight;
-            newBestPick = new List<int>(bestPick);
+            pickWithCurrent = new List<int> { index };
+            var rest = PickPackagesRecursive(packages, index + 1, maxWeight, currentWeight + currentPackage.Weight, memo);
+            pickWithCurrent.AddRange(rest);
         }
 
-        var pickWithCurrent = PickPackagesForDelivery(packages, index + 1, true, maxWeight, newWeight, newBestPick);
-        var pickWithoutCurrent = PickPackagesForDelivery(packages, index + 1, false, maxWeight, prevWeight, bestPick);
+        // Option 2: Skip current package
+        var pickWithoutCurrent = PickPackagesRecursive(packages, index + 1, maxWeight, currentWeight, memo);
 
-        // return the pick with the maximum number of packages
-        // if both picks have the same number of packages, return the one with the higher total weight
-        // if both picks have the same number of packages and the same total weight, return the one that has shorter distance
-        return PickBestShipment(packages, maxWeight, pickWithCurrent, pickWithoutCurrent);
+        // Pick the best shipment based on: number of packages > total weight > shorter distance
+        var best = PickBestShipment(packages, maxWeight, pickWithCurrent, pickWithoutCurrent);
+        
+        // Cache the result
+        memo[memoKey] = new List<int>(best);
+        return best;
     }
 
     private static List<int> PickBestShipment(List<PackageDeliveryInfo> packages, float maxWeight, List<int> pick1, List<int> pick2)
