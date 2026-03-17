@@ -3,7 +3,7 @@ using Spectre.Console;
 
 namespace JojiCouriers.Commands;
 
-public abstract class CommandBase
+abstract class CommandBase
 {
     // Template Method - defines the algorithm structure
     public async Task<(int exitCode, bool isExitRequested)> RunAsync(IAnsiConsole ansiConsole, ILogger logger, CancellationToken cancellationToken)

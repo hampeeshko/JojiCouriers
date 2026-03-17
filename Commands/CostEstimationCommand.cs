@@ -7,7 +7,7 @@ using ValidationResult = Spectre.Console.ValidationResult;
 
 namespace JojiCouriers.Commands;
 
-class CostEstimationCommand : CommandBase
+class CostEstimationCommand : DeliveryCommandBase
 {
     private readonly IAnsiConsole _console;
     private readonly ILogger<CostEstimationCommand> _logger;
@@ -58,42 +58,15 @@ class CostEstimationCommand : CommandBase
 
     protected override bool Parse()
     {
-        string invalidInputMessage = "[red]Invalid input. Please look at the example above and try again.[/]";
-        var input = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(input))
+        if (!ParseDeliveryBasics(_console, out float baseDeliveryCost, out int numberOfPackages))
         {
-            _console.MarkupLine(invalidInputMessage);
-            return false;
-        }
-
-        var inputParts = input.Split(' ');
-        if (inputParts.Length != 2)
-        {
-            _console.MarkupLine(invalidInputMessage);
-            return false;
-        }
-
-        if (!float.TryParse(inputParts[0], out float baseDeliveryCost) 
-            || !int.TryParse(inputParts[1], out int numberOfPackages))
-        {
-            _console.MarkupLine(invalidInputMessage);
-            return false;
-        } 
-        else if (baseDeliveryCost <= 0)
-        {
-            _console.MarkupLine("[red]Base delivery cost must be greater than zero.[/]");
-            return false;
-        }
-        else if (numberOfPackages <= 0)
-        {
-            _console.MarkupLine("[red]Number of packages must be greater than zero.[/]");
             return false;
         }
 
         _delivery = new Delivery(baseDeliveryCost, numberOfPackages);
         for (int i = 0; i < numberOfPackages; i++)
         {
-            var package = ParseIndividualPackage(i);
+            var package = ParsePackageInput();
             if (package == null)
             {
                 _console.MarkupLine($"[red]Invalid input for package {i + 1}. Please look at the example above and try again.[/]");
@@ -104,41 +77,6 @@ class CostEstimationCommand : CommandBase
         }
 
         return true;
-    }
-
-    private Package? ParseIndividualPackage(int index)
-    {
-        var packageInput = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(packageInput))
-        {
-            return null;
-        }
-
-        var packageInputParts = packageInput.Split(' ');
-        if (packageInputParts.Length != 3 && packageInputParts.Length != 4)
-        {
-            return null;
-        }
-
-        var pkgId = packageInputParts[0];
-        if (!float.TryParse(packageInputParts[1], out float pkgWeight) || !float.TryParse(packageInputParts[2], out float pkgDistance))
-        {
-            return null;
-        }
-
-        // Validate positive values
-        if (pkgWeight <= 0 || pkgDistance <= 0)
-        {
-            return null;
-        }
-
-        var offerCode = packageInputParts.Length == 4 ? packageInputParts[3] : string.Empty;
-        var package = new Package(pkgId, pkgWeight, pkgDistance);
-        if (!string.IsNullOrEmpty(offerCode))
-        {
-            package.ApplyOfferCode(offerCode);
-        }
-        return package;
     }
 
 
