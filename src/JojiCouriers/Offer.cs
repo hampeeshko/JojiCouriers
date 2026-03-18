@@ -37,6 +37,31 @@ class Offer
     public Offer(string id, string offerCode, OfferType type, float value, 
                  float minWeight, float maxWeight, float minDistance, float maxDistance, bool isValid = true)
     {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Offer ID cannot be null, empty, or whitespace.", nameof(id));
+        }
+
+        if (string.IsNullOrWhiteSpace(offerCode))
+        {
+            throw new ArgumentException("Offer code cannot be null, empty, or whitespace.", nameof(offerCode));
+        }
+
+        if (value < 0)
+        {
+            throw new ArgumentException("Offer value cannot be negative.", nameof(value));
+        }
+
+        if (minWeight > maxWeight)
+        {
+            throw new ArgumentException("MinWeight cannot be greater than MaxWeight.", nameof(minWeight));
+        }
+
+        if (minDistance > maxDistance)
+        {
+            throw new ArgumentException("MinDistance cannot be greater than MaxDistance.", nameof(minDistance));
+        }
+
         Id = id;
         OfferCode = offerCode;
         Type = type;

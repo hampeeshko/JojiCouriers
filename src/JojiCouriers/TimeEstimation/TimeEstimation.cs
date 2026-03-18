@@ -11,6 +11,11 @@ class TimeEstimation : ITimeEstimation
             throw new ArgumentException("Delivery details are incomplete.");
         }
 
+        if (delivery.NumberOfVehicles <= 0)
+        {
+            throw new ArgumentException("Number of vehicles must be greater than zero.", nameof(delivery));
+        }
+
         TimeEstimationResult result = new TimeEstimationResult();
 
         var vehicles = new List<Vehicle>();

@@ -63,6 +63,21 @@ class Delivery : IValidatableObject
 
     public void PrepareForDelivery(int numberOfVehicles, int maxSpeed, float maxCarriableWeight)
     {
+        if (numberOfVehicles <= 0)
+        {
+            throw new ArgumentException("Number of vehicles must be greater than zero.", nameof(numberOfVehicles));
+        }
+
+        if (maxSpeed <= 0)
+        {
+            throw new ArgumentException("Max speed must be greater than zero.", nameof(maxSpeed));
+        }
+
+        if (maxCarriableWeight <= 0)
+        {
+            throw new ArgumentException("Max carriable weight must be greater than zero.", nameof(maxCarriableWeight));
+        }
+
         NumberOfVehicles = numberOfVehicles;
         MaxSpeedOfVehicle = maxSpeed;
         MaxCarriableWeightPerVehicle = maxCarriableWeight;
