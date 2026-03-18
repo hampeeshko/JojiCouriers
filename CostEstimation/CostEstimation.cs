@@ -1,14 +1,18 @@
+using JojiCouriers.Configuration;
 using JojiCouriers.Repositories;
+using Microsoft.Extensions.Options;
 
 namespace JojiCouriers.CostEstimation;
 
 class CostEstimation : ICostEstimation
 {
     private readonly IOfferRepository _offerRepository;
+    private readonly CostCalculationSettings _costSettings;
 
-    public CostEstimation(IOfferRepository offerRepository)
+    public CostEstimation(IOfferRepository offerRepository, IOptions<CostCalculationSettings> costSettings)
     {
-        _offerRepository = offerRepository;     
+        _offerRepository = offerRepository;
+        _costSettings = costSettings.Value;
     }
 
     public DeliveryCostResult CalculateDeliveryCost(float baseCost, int packageCount, IEnumerable<Package> packages)
@@ -27,7 +31,7 @@ class CostEstimation : ICostEstimation
         // Apply cost estimation logic based on package details
         foreach (var package in packages)
         {
-            float originalCost = baseCost + (package.Weight * 10) + (package.Distance * 5); // Example cost calculation
+            float originalCost = baseCost + (package.Weight * (float)_costSettings.PerWeightCost) + (package.Distance * (float)_costSettings.PerDistanceCost);
             float discountAmount = 0;
 
             // Apply any discounts or offers here if needed

@@ -1,19 +1,34 @@
 ﻿using JojiCouriers.Commands;
+using JojiCouriers.Configuration;
 using JojiCouriers.CostEstimation;
 using JojiCouriers.Data;
 using JojiCouriers.Repositories;
 using JojiCouriers.TimeEstimation;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
+
+// Build configuration
+var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Development";
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(Directory.GetCurrentDirectory())
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables()
+    .Build();
 
 // DI - register infrastructure services
 var services = new ServiceCollection();
 services.AddLogging(builder =>
 {
     builder.AddConsole();
-    builder.SetMinimumLevel(LogLevel.Information);
+    builder.AddConfiguration(configuration.GetSection("Logging"));
 });
+
+// Register configuration settings
+services.Configure<CostCalculationSettings>(configuration.GetSection("CostCalculation"));
+services.AddSingleton<IConfiguration>(configuration);
 
 // DI - register app services
 services.AddSingleton(AnsiConsole.Console);
