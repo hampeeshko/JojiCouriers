@@ -33,7 +33,7 @@ class TimeEstimationCommand : DeliveryCommandBase
             .StartAsync("Calculating delivery time...", async ctx =>
             {
                 await Task.Delay(1000, cancellationToken);
-                var costResult = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages, cancellationToken);
+                var costResult = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
                 var timeResult = _timeEstimationService.EstimateDeliveryTime(_delivery, cancellationToken);
                 // use Spectre.Console table to display the results
                 Table table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Time Estimation Results[/]");

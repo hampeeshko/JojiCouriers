@@ -34,7 +34,7 @@ class CostEstimationCommand : DeliveryCommandBase
             .StartAsync("Calculating delivery cost...", async ctx =>
             {
                 await Task.Delay(1000, cancellationToken);
-                var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages, cancellationToken);
+                var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
                 // use Spectre.Console table to display the results
                 var table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Cost Estimation Results[/]");
                 table.AddColumn("Package ID");

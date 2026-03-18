@@ -5,28 +5,25 @@ namespace JojiCouriers.Repositories
         private readonly Dictionary<string, Offer> _offers = new(StringComparer.OrdinalIgnoreCase);
         private readonly object _lock = new();
 
-        public Offer? GetByOfferCode(string offerCode, CancellationToken cancellationToken = default)
+        public Offer? GetByOfferCode(string offerCode)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             lock (_lock)
             {
                 return _offers.TryGetValue(offerCode, out var offer) ? offer : null;
             }
         }
 
-        public IEnumerable<Offer> GetAll(CancellationToken cancellationToken = default)
+        public IEnumerable<Offer> GetAll()
         {
-            cancellationToken.ThrowIfCancellationRequested();
             lock (_lock)
             {
                 return _offers.Values.ToList();
             }
         }
 
-        public void Add(Offer offer, CancellationToken cancellationToken = default)
+        public void Add(Offer offer)
         {
             if (offer == null) throw new ArgumentNullException(nameof(offer));
-            cancellationToken.ThrowIfCancellationRequested();
 
             lock (_lock)
             {
@@ -34,9 +31,8 @@ namespace JojiCouriers.Repositories
             }
         }
 
-        public bool Exists(string offerCode, CancellationToken cancellationToken = default)
+        public bool Exists(string offerCode)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             lock (_lock)
             {
                 return _offers.ContainsKey(offerCode);

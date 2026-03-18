@@ -16,12 +16,14 @@ class TimeEstimation : ITimeEstimation
         var vehicles = new List<Vehicle>();
         for (int i = 0; i < delivery.NumberOfVehicles; i++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             vehicles.Add(new Vehicle(delivery.MaxSpeedOfVehicle));
         }
 
         var remainingPackages = new List<PackageDeliveryInfo>();
         foreach (var package in delivery.Packages)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             if (package.Weight > delivery.MaxCarriableWeightPerVehicle)
             {
                 throw new ArgumentException($"Package {package.Id} exceeds the maximum carriable weight.");
