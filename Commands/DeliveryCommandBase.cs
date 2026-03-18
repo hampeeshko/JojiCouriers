@@ -1,3 +1,4 @@
+using JojiCouriers.Infrastructure;
 using Spectre.Console;
 
 namespace JojiCouriers.Commands;
@@ -7,13 +8,19 @@ namespace JojiCouriers.Commands;
 /// </summary>
 abstract class DeliveryCommandBase : CommandBase
 {
+    protected readonly IConsoleReader _consoleReader;
+
+    protected DeliveryCommandBase(IConsoleReader consoleReader)
+    {
+        _consoleReader = consoleReader;
+    }
+
     // Shared helper methods for parsing delivery input
     protected async Task<(bool success, float baseDeliveryCost, int numberOfPackages)> ParseDeliveryBasicsAsync(IAnsiConsole console, CancellationToken cancellationToken)
     {
         string invalidInputMessage = "[red]Invalid input. Please look at the example above and try again.[/]";
         
-        // Use Task.Run with cancellation token to allow cancellation during blocking ReadLine
-        var input = await Task.Run(() => Console.ReadLine(), cancellationToken);
+        var input = await _consoleReader.ReadLineAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(input))
         {
             console.MarkupLine(invalidInputMessage);
@@ -49,8 +56,7 @@ abstract class DeliveryCommandBase : CommandBase
 
     protected async Task<Package?> ParsePackageInputAsync(CancellationToken cancellationToken)
     {
-        // Use Task.Run with cancellation token to allow cancellation during blocking ReadLine
-        var packageInput = await Task.Run(() => Console.ReadLine(), cancellationToken);
+        var packageInput = await _consoleReader.ReadLineAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(packageInput))
         {
             return null;

@@ -1,6 +1,7 @@
 
 using System.Threading.Tasks;
 using JojiCouriers.CostEstimation;
+using JojiCouriers.Infrastructure;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
 using ValidationResult = Spectre.Console.ValidationResult;
@@ -15,7 +16,8 @@ class CostEstimationCommand : DeliveryCommandBase
 
     private Delivery? _delivery;
 
-    public CostEstimationCommand(IAnsiConsole console, ILogger<CostEstimationCommand> logger, ICostEstimation costEstimationService)
+    public CostEstimationCommand(IAnsiConsole console, ILogger<CostEstimationCommand> logger, ICostEstimation costEstimationService, IConsoleReader consoleReader)
+        : base(consoleReader)
     {
         _console = console;
         _logger = logger;

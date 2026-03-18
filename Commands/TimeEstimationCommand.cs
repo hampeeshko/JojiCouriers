@@ -1,4 +1,5 @@
 using JojiCouriers.CostEstimation;
+using JojiCouriers.Infrastructure;
 using JojiCouriers.TimeEstimation;
 using Microsoft.Extensions.Logging;
 using Spectre.Console;
@@ -13,7 +14,8 @@ class TimeEstimationCommand : DeliveryCommandBase
     private readonly ICostEstimation _costEstimationService;
     private Delivery? _delivery;
 
-    public TimeEstimationCommand(IAnsiConsole console, ILogger<TimeEstimationCommand> logger, ITimeEstimation timeEstimationService, ICostEstimation costEstimationService)
+    public TimeEstimationCommand(IAnsiConsole console, ILogger<TimeEstimationCommand> logger, ITimeEstimation timeEstimationService, ICostEstimation costEstimationService, IConsoleReader consoleReader)
+        : base(consoleReader)
     {
         _console = console;
         _logger = logger;
@@ -77,8 +79,7 @@ class TimeEstimationCommand : DeliveryCommandBase
             _delivery.AddPackage(package);
         }
 
-        // Use Task.Run with cancellation token for vehicle input
-        var vehicleInput = await Task.Run(() => Console.ReadLine(), cancellationToken);
+        var vehicleInput = await _consoleReader.ReadLineAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(vehicleInput))
         {
             _console.MarkupLine("[red]Invalid input for vehicle details. Please look at the example above and try again.[/]");

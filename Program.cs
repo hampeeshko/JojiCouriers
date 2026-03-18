@@ -2,6 +2,7 @@
 using JojiCouriers.Configuration;
 using JojiCouriers.CostEstimation;
 using JojiCouriers.Data;
+using JojiCouriers.Infrastructure;
 using JojiCouriers.Repositories;
 using JojiCouriers.TimeEstimation;
 using Microsoft.Extensions.Configuration;
@@ -31,6 +32,7 @@ services.Configure<CostCalculationSettings>(configuration.GetSection("CostCalcul
 services.AddSingleton<IConfiguration>(configuration);
 
 // DI - register app services
+services.AddSingleton<IConsoleReader, ConsoleReader>();
 services.AddSingleton(AnsiConsole.Console);
 services.AddKeyedTransient<CommandBase, CostEstimationCommand>("CostEstimation");
 services.AddKeyedTransient<CommandBase, TimeEstimationCommand>("TimeEstimation");
