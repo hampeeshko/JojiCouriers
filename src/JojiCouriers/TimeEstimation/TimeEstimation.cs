@@ -63,6 +63,8 @@ class TimeEstimation : ITimeEstimation
         return PickPackagesRecursive(packages, 0, maxWeight, 0, memo);
     }
     
+    // TODO - This recursive top-down approach may not be the most efficient for large inputs. 
+    // Consider adding a bottom-up dynamic programming approach for better performance with a 2D table.
     static List<int> PickPackagesRecursive(List<PackageDeliveryInfo> packages, int index, float maxWeight, float currentWeight, Dictionary<(int, float), List<int>> memo)
     {   
         if (index >= packages.Count)
