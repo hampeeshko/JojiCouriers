@@ -4,7 +4,7 @@ namespace JojiCouriers.TimeEstimation;
 
 class TimeEstimation : ITimeEstimation
 {
-    public TimeEstimationResult EstimateDeliveryTime(Delivery delivery)
+    public TimeEstimationResult EstimateDeliveryTime(Delivery delivery, CancellationToken cancellationToken = default)
     {
         if (delivery == null || delivery.Packages == null || delivery.Packages.Count == 0)
         {
@@ -31,8 +31,9 @@ class TimeEstimation : ITimeEstimation
 
         while (remainingPackages.Count > 0)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            
             var bestPick = PickPackagesForDelivery(remainingPackages, delivery.MaxCarriableWeightPerVehicle);
-            Console.WriteLine($"Best pick: {string.Join(", ", bestPick.Select(i => remainingPackages[i].PackageId))}");
 
             var selectedPackages = bestPick.Select(i => remainingPackages[i]).ToList();
             var vehicle = vehicles.OrderBy(v => v.AvailableAfter).First();

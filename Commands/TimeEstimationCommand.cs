@@ -32,9 +32,9 @@ class TimeEstimationCommand : DeliveryCommandBase
         await _console.Status()
             .StartAsync("Calculating delivery time...", async ctx =>
             {
-                await Task.Delay(1000);
-                var costResult = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
-                var timeResult = _timeEstimationService.EstimateDeliveryTime(_delivery);
+                await Task.Delay(1000, cancellationToken);
+                var costResult = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages, cancellationToken);
+                var timeResult = _timeEstimationService.EstimateDeliveryTime(_delivery, cancellationToken);
                 // use Spectre.Console table to display the results
                 Table table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Time Estimation Results[/]");
                 table.AddColumn("Package ID");
@@ -54,17 +54,20 @@ class TimeEstimationCommand : DeliveryCommandBase
         return true;
     }
 
-    protected override bool Parse()
+    protected override async Task<bool> Parse(CancellationToken cancellationToken)
     {
-        if (!ParseDeliveryBasics(_console, out float baseDeliveryCost, out int numberOfPackages))
+        var result = await ParseDeliveryBasicsAsync(_console, cancellationToken);
+        if (!result.success)
         {
             return false;
         }
 
-        _delivery = new Delivery(baseDeliveryCost, numberOfPackages);
-        for (int i = 0; i < numberOfPackages; i++)
+        _delivery = new Delivery(result.baseDeliveryCost, result.numberOfPackages);
+        for (int i = 0; i < result.numberOfPackages; i++)
         {
-            var package = ParsePackageInput();
+            cancellationToken.ThrowIfCancellationRequested(); // Check cancellation between package inputs
+            
+            var package = await ParsePackageInputAsync(cancellationToken);
             if (package == null)
             {
                 _console.MarkupLine($"[red]Invalid input for package {i + 1}. Please look at the example above and try again.[/]");
@@ -74,7 +77,8 @@ class TimeEstimationCommand : DeliveryCommandBase
             _delivery.AddPackage(package);
         }
 
-        var vehicleInput = Console.ReadLine();
+        // Use Task.Run with cancellation token for vehicle input
+        var vehicleInput = await Task.Run(() => Console.ReadLine(), cancellationToken);
         if (string.IsNullOrWhiteSpace(vehicleInput))
         {
             _console.MarkupLine("[red]Invalid input for vehicle details. Please look at the example above and try again.[/]");
@@ -120,7 +124,7 @@ class TimeEstimationCommand : DeliveryCommandBase
     }
 
 
-    protected override Task Prompt(CancellationToken cancellationToken = default)
+    protected override Task Prompt(CancellationToken cancellationToken)
     {
         _console.MarkupLine("[green]You selected Delivery Time Estimation![/]");
         _console.MarkupLine("[bold yellow]Enter the delivery details as below:[/]\n");

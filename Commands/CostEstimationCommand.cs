@@ -33,8 +33,8 @@ class CostEstimationCommand : DeliveryCommandBase
         await _console.Status()
             .StartAsync("Calculating delivery cost...", async ctx =>
             {
-                await Task.Delay(1000);
-                var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages);
+                await Task.Delay(1000, cancellationToken);
+                var result = _costEstimationService.CalculateDeliveryCost(_delivery.BaseCost, _delivery.NumberOfPackages, _delivery.Packages, cancellationToken);
                 // use Spectre.Console table to display the results
                 var table = new Table().BorderColor(Color.Magenta).Title("[green]Delivery Cost Estimation Results[/]");
                 table.AddColumn("Package ID");
@@ -56,17 +56,20 @@ class CostEstimationCommand : DeliveryCommandBase
         return true;
     }
 
-    protected override bool Parse()
+    protected override async Task<bool> Parse(CancellationToken cancellationToken)
     {
-        if (!ParseDeliveryBasics(_console, out float baseDeliveryCost, out int numberOfPackages))
+        var result = await ParseDeliveryBasicsAsync(_console, cancellationToken);
+        if (!result.success)
         {
             return false;
         }
 
-        _delivery = new Delivery(baseDeliveryCost, numberOfPackages);
-        for (int i = 0; i < numberOfPackages; i++)
+        _delivery = new Delivery(result.baseDeliveryCost, result.numberOfPackages);
+        for (int i = 0; i < result.numberOfPackages; i++)
         {
-            var package = ParsePackageInput();
+            cancellationToken.ThrowIfCancellationRequested(); // Check cancellation between package inputs
+            
+            var package = await ParsePackageInputAsync(cancellationToken);
             if (package == null)
             {
                 _console.MarkupLine($"[red]Invalid input for package {i + 1}. Please look at the example above and try again.[/]");
@@ -80,7 +83,7 @@ class CostEstimationCommand : DeliveryCommandBase
     }
 
 
-    protected override Task Prompt(CancellationToken cancellationToken = default)
+    protected override Task Prompt(CancellationToken cancellationToken)
     {
         _console.MarkupLine("[green]You selected Delivery Cost Estimation with Offers![/]");
         _console.MarkupLine("[bold yellow]Enter the delivery details as below:[/]\n");

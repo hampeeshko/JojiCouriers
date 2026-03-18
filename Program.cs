@@ -35,7 +35,7 @@ var logger = serviceProvider.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Application started.");
 
 // Graceful shutdown handling
-CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
+using CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
 Console.CancelKeyPress += (sender, e) =>
 {
     e.Cancel = true; // Prevent the application from exiting immediately
@@ -43,30 +43,28 @@ Console.CancelKeyPress += (sender, e) =>
     logger.LogInformation("Requesting graceful shutdown...");
 };
 
+var cancellationToken = cancellationTokenSource.Token;
+
 // Main menu loop
 AnsiConsole.MarkupLine("[green]Welcome to Joji Couriers![/]");
+var mainMenuCommand = serviceProvider.GetRequiredKeyedService<CommandBase>("MainMenu");
 
 while (true)
 {
-    cancellationTokenSource.Token.Register(() =>
-    {
-        logger.LogInformation("Cancellation requested. Exiting the application...");
-        Thread.Sleep(1000); // Give some time for the log to be flushed
-        Environment.Exit(0);
-    });
-
     try
     {
-        var mainMenuCommand = serviceProvider.GetRequiredKeyedService<CommandBase>("MainMenu");
-        var result = await mainMenuCommand.RunAsync(AnsiConsole.Console, logger, cancellationTokenSource.Token);
+        cancellationToken.ThrowIfCancellationRequested(); // Check for cancellation before each iteration
+        var result = await mainMenuCommand.RunAsync(AnsiConsole.Console, logger, cancellationToken);
         if (result.isExitRequested)
         {
-            Environment.Exit(result.exitCode);
+            logger.LogInformation("User requested exit. Shutting down gracefully...");
+            break; // Exit the loop gracefully
         }
     }
-    catch (OperationCanceledException ex)
+    catch (OperationCanceledException)
     {
-        logger.LogInformation(ex, "Operation was canceled");
+        logger.LogInformation("Application canceled by user. Shutting down gracefully...");
+        break; // Exit the loop on cancellation
     }
     catch (Exception ex)
     {
@@ -75,9 +73,7 @@ while (true)
     }
 }
 
-enum MenuOptions
-{
-    DeliveryCostEstimationWithOffers,
-    DeliveryTimeEstimation,
-    Exit
-}
+// Graceful shutdown complete
+AnsiConsole.MarkupLine("[green]Thank you for using Joji Couriers. Goodbye![/]");
+logger.LogInformation("Application shutdown complete.");
+await Task.Delay(500); // Brief delay to ensure logs are flushed

@@ -8,49 +8,49 @@ namespace JojiCouriers.Commands;
 abstract class DeliveryCommandBase : CommandBase
 {
     // Shared helper methods for parsing delivery input
-    protected bool ParseDeliveryBasics(IAnsiConsole console, out float baseDeliveryCost, out int numberOfPackages)
+    protected async Task<(bool success, float baseDeliveryCost, int numberOfPackages)> ParseDeliveryBasicsAsync(IAnsiConsole console, CancellationToken cancellationToken)
     {
-        baseDeliveryCost = 0;
-        numberOfPackages = 0;
-        
         string invalidInputMessage = "[red]Invalid input. Please look at the example above and try again.[/]";
-        var input = Console.ReadLine();
+        
+        // Use Task.Run with cancellation token to allow cancellation during blocking ReadLine
+        var input = await Task.Run(() => Console.ReadLine(), cancellationToken);
         if (string.IsNullOrWhiteSpace(input))
         {
             console.MarkupLine(invalidInputMessage);
-            return false;
+            return (false, 0, 0);
         }
 
         var inputParts = input.Split(' ');
         if (inputParts.Length != 2)
         {
             console.MarkupLine(invalidInputMessage);
-            return false;
+            return (false, 0, 0);
         }
 
-        if (!float.TryParse(inputParts[0], out baseDeliveryCost) 
-            || !int.TryParse(inputParts[1], out numberOfPackages))
+        if (!float.TryParse(inputParts[0], out float baseDeliveryCost) 
+            || !int.TryParse(inputParts[1], out int numberOfPackages))
         {
             console.MarkupLine(invalidInputMessage);
-            return false;
+            return (false, 0, 0);
         } 
         else if (baseDeliveryCost <= 0)
         {
             console.MarkupLine("[red]Base delivery cost must be greater than zero.[/]");
-            return false;
+            return (false, 0, 0);
         }
         else if (numberOfPackages <= 0)
         {
             console.MarkupLine("[red]Number of packages must be greater than zero.[/]");
-            return false;
+            return (false, 0, 0);
         }
 
-        return true;
+        return (true, baseDeliveryCost, numberOfPackages);
     }
 
-    protected Package? ParsePackageInput()
+    protected async Task<Package?> ParsePackageInputAsync(CancellationToken cancellationToken)
     {
-        var packageInput = Console.ReadLine();
+        // Use Task.Run with cancellation token to allow cancellation during blocking ReadLine
+        var packageInput = await Task.Run(() => Console.ReadLine(), cancellationToken);
         if (string.IsNullOrWhiteSpace(packageInput))
         {
             return null;

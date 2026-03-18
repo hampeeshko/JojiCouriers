@@ -25,8 +25,6 @@ class MainMenuCommand : CommandBase
     {
         if (_selectedOption == MenuOptions.Exit)
         {
-            _console.MarkupLine("[green]Exiting the application. Goodbye![/]");
-            await Task.Delay(2000, cancellationToken); // Give some time for the log to be flushed
             return true;
         }
         else if (_selectedOption == MenuOptions.DeliveryCostEstimationWithOffers)
@@ -41,9 +39,9 @@ class MainMenuCommand : CommandBase
         return true;
     }
 
-    protected override bool Parse()
+    protected override Task<bool> Parse(CancellationToken cancellationToken)
     {
-        return true;
+        return Task.FromResult(true);
     }
 
     protected override async Task Prompt(CancellationToken cancellationToken)
@@ -78,4 +76,11 @@ class MainMenuCommand : CommandBase
     {
         return _selectedOption == MenuOptions.Exit;
     }
+}
+
+enum MenuOptions
+{
+    DeliveryCostEstimationWithOffers,
+    DeliveryTimeEstimation,
+    Exit
 }

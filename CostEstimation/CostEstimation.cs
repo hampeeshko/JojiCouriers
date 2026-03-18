@@ -11,7 +11,7 @@ class CostEstimation : ICostEstimation
         _offerRepository = offerRepository;     
     }
 
-    public DeliveryCostResult CalculateDeliveryCost(float baseCost, int packageCount, IEnumerable<Package> packages)
+    public DeliveryCostResult CalculateDeliveryCost(float baseCost, int packageCount, IEnumerable<Package> packages, CancellationToken cancellationToken = default)
     {
         if (packageCount <= 0)
         {
@@ -27,13 +27,14 @@ class CostEstimation : ICostEstimation
         // Apply cost estimation logic based on package details
         foreach (var package in packages)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             float originalCost = baseCost + (package.Weight * 10) + (package.Distance * 5); // Example cost calculation
             float discountAmount = 0;
 
             // Apply any discounts or offers here if needed
             if (package.OfferCode != null)
             {
-                var offer = _offerRepository.GetByOfferCode(package.OfferCode);
+                var offer = _offerRepository.GetByOfferCode(package.OfferCode, cancellationToken);
                 if (offer != null && offer.IsApplicable(package.Weight, package.Distance))
                 {
                     if (offer.Type == OfferType.Percent)

@@ -14,7 +14,7 @@ abstract class CommandBase
             await Prompt(cancellationToken);
 
             // Step 2: Parse
-            if (!Parse())
+            if (!await Parse(cancellationToken))
             {
                 return (1, false);
             }
@@ -36,6 +36,10 @@ abstract class CommandBase
             
             return (executeResult ? 0 : 1, false);
         }
+        catch (OperationCanceledException)
+        {
+            throw; // Re-throw to allow proper cancellation handling up the stack
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "An error occurred while running the command.");
@@ -45,7 +49,7 @@ abstract class CommandBase
 
     // Abstract methods to be implemented by subclasses
     protected abstract Task Prompt(CancellationToken cancellationToken);
-    protected abstract bool Parse();
+    protected abstract Task<bool> Parse(CancellationToken cancellationToken);
     protected abstract Task<ValidationResult> Validate(CancellationToken cancellationToken);
     protected abstract Task<bool> ExecuteAsync(CancellationToken cancellationToken);
     protected virtual bool IsExitRequested() => false;

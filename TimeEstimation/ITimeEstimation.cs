@@ -2,7 +2,7 @@ namespace JojiCouriers.TimeEstimation;
 
 interface ITimeEstimation
 {
-    TimeEstimationResult EstimateDeliveryTime(Delivery delivery);
+    TimeEstimationResult EstimateDeliveryTime(Delivery delivery, CancellationToken cancellationToken = default);
 }
 
 class TimeEstimationResult
